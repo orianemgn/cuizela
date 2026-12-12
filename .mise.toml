@@ -1,0 +1,6 @@
+[tools]
+ruby = "4.0.9"
+node = "26.14.0"
+
+[env]
+BUNDLE_PATH = "vendor/bundle"

@@ -1,0 +1,23 @@
+# Ruby dependencies
+vendor/bundle/
+
+# Node dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Rails
+backend/log/*
+backend/tmp/*
+backend/storage/*
+backend/config/master.key
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
