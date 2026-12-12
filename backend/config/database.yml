@@ -1,0 +1,70 @@
+
+# PostgreSQL configuration for Cuizela
+#
+# Rails uses separate databases for development, test, and production.
+# Local PostgreSQL runs in Docker and is accessible from the Mac on port 5433.
+
+# Shared configuration for all environments.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+# Local connection settings for development and test.
+#
+# Credentials are read from environment variables, not stored in Git.
+# They must match the PostgreSQL credentials used by Docker Compose.
+#
+# Docker Compose does not automatically expose these variables to Rails
+# when Rails runs directly on the Mac.
+local: &local
+  <<: *default
+  host: 127.0.0.1
+  port: 5433
+  username: <%= ENV.fetch("CUIZELA_DB_USER") %>
+  password: <%= ENV.fetch("CUIZELA_DB_PASSWORD") %>
+
+# Development database: used when running Rails locally.
+development:
+  <<: *local
+  database: cuizela_development
+
+# Test database: isolated from development.
+# Rails may reset this database when running automated tests.
+test:
+  <<: *local
+  database: cuizela_test
+
+# Production databases.
+#
+# Keep production configuration separate from local Docker settings.
+# These values will need to be adapted when deploying Cuizela.
+#
+# Rails uses separate databases for:
+# - primary: application data (recipes, ingredients, users)
+# - cache: Solid Cache
+# - queue: Solid Queue (background jobs)
+# - cable: Solid Cable (Action Cable)
+#
+# The production password is provided through an environment variable.
+production:
+  primary: &primary_production
+    <<: *default
+    database: backend_production
+    username: backend
+    password: <%= ENV["BACKEND_DATABASE_PASSWORD"] %>
+
+  cache:
+    <<: *primary_production
+    database: backend_production_cache
+    migrations_paths: db/cache_migrate
+
+  queue:
+    <<: *primary_production
+    database: backend_production_queue
+    migrations_paths: db/queue_migrate
+
+  cable:
+    <<: *primary_production
+    database: backend_production_cable
+    migrations_paths: db/cable_migrate
