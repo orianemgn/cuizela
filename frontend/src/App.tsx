@@ -1,8 +1,10 @@
+import { RecipesPage } from "./pages/RecipesPage"
+
 function App() {
   return (
     <main>
       <h1>Cuizela</h1>
-      <p>Your personal recipe collection</p>
+      <RecipesPage/>
     </main>
   );
 }
