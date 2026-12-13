@@ -57,4 +57,41 @@ class Api::V1::RecipesControllerTest < ActionDispatch::IntegrationTest
       assert_response :not_found
     end
   end
+
+  describe "POST /api/v1/recipes" do 
+    it "creates a recipe with valid attributes" do 
+      assert_difference "Recipe.count", 1 do
+        post "/api/v1/recipes", params: {
+          recipe: {
+            title: "Tofu Rice Bowl",
+            servings: 2
+          }
+          }, as: :json
+      end
+
+      assert_response :created
+
+      body = JSON.parse(response.body)
+      assert_equal "Tofu Rice Bowl", body["data"]["title"]
+    end
+    
+    it "does not create a recipe with invalid attributes" do
+      assert_no_difference "Recipe.count" do
+        post "/api/v1/recipes", params: {
+          recipe: {
+            title: "",
+            servings: 0
+          }
+        }, as: :json
+      end
+
+      assert_response :unprocessable_entity
+
+      body = JSON.parse(response.body)
+      errors = body["errors"]
+
+      assert_includes errors["title"], "can't be blank"
+      assert_includes errors["servings"], "must be greater than 0"
+    end
+  end  
 end
