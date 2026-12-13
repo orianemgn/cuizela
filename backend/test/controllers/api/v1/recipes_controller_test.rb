@@ -93,5 +93,41 @@ class Api::V1::RecipesControllerTest < ActionDispatch::IntegrationTest
       assert_includes errors["title"], "can't be blank"
       assert_includes errors["servings"], "must be greater than 0"
     end
-  end  
+  end
+
+  describe "PATCH /api/v1/recipes/:id" do
+    it "updates a recipe with valid attributes" do
+      recipe = Recipe.create!(
+        title: "Tofu Rice Bowl",
+        servings: 2
+        )
+
+      patch "/api/v1/recipes/#{recipe.id}", 
+            params: { recipe: { servings: 4}}, 
+            as: :json
+
+      assert_response :success
+      body = JSON.parse(response.body)
+      assert_equal 4, body["data"]["servings"]
+    end
+
+    it "does not update a recipe with invalid attributes" do 
+      recipe = Recipe.create!(
+        title: "Tofu Rice Bowl",
+        servings: 2
+        )
+
+      patch "/api/v1/recipes/#{recipe.id}", 
+            params: { recipe: { servings: -4}}, 
+            as: :json
+
+      assert_response :unprocessable_entity
+
+      body = JSON.parse(response.body)
+      errors = body["errors"]
+
+      assert_includes errors["servings"], "must be greater than 0"
+      assert_equal 2, recipe.reload.servings
+    end
+  end
 end
