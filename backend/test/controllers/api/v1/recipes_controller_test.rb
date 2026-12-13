@@ -32,4 +32,29 @@ class Api::V1::RecipesControllerTest < ActionDispatch::IntegrationTest
       assert_equal [], body["data"]
     end
   end
+
+  describe "GET /api/v1/recipes/:id" do
+    it "returns the requested recipe" do
+      recipe = Recipe.create!(
+        title: "Tofu Rice Bowl",
+        servings: 2
+      )
+
+      get "/api/v1/recipes/#{recipe.id}"
+
+      assert_response :success
+
+      body = JSON.parse(response.body)
+
+      assert_equal recipe.id, body["data"]["id"]
+      assert_equal recipe.title, body["data"]["title"]
+      assert_equal recipe.servings, body["data"]["servings"]
+    end
+    
+    it "returns 404 when the recipe doesn't exist" do
+      get "/api/v1/recipes/999999"
+
+      assert_response :not_found
+    end
+  end
 end
