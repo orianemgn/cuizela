@@ -1,0 +1,82 @@
+
+require "test_helper"
+
+class RecipeTest < ActiveSupport::TestCase
+  describe "validations" do
+    it "is valid with a title and servings" do
+      recipe = Recipe.new(
+        title: "Tofu Rice Bowl",
+        servings: 2
+      )
+
+      assert recipe.valid?
+    end
+
+    it "requires a title" do
+      recipe = Recipe.new(servings: 2)
+
+      assert_not recipe.valid?
+      assert_includes recipe.errors[:title], "can't be blank"
+    end
+
+    it "rejects a blank title" do
+      recipe = Recipe.new(
+        title: "   ",
+        servings: 2
+      )
+
+      assert_not recipe.valid?
+      assert_includes recipe.errors[:title], "can't be blank"
+    end
+
+    it "requires at least one serving" do
+      recipe = Recipe.new(
+        title: "Tofu Rice Bowl",
+        servings: 0
+      )
+
+      assert_not recipe.valid?
+      assert_includes recipe.errors.attribute_names, :servings
+    end
+
+    it "requires servings to be present" do
+      recipe = Recipe.new(
+        title: "Tofu Rice Bowl"
+      )
+
+      assert_not recipe.valid?
+      assert_includes recipe.errors.attribute_names, :servings
+    end
+
+    it "rejects a negative serving" do
+      recipe = Recipe.new(
+        title: "Tofu Rice Bowl",
+        servings: -2
+      )
+
+      assert_not recipe.valid?
+      assert_includes recipe.errors.attribute_names, :servings
+    end
+
+    it "rejects a negative preparation time" do
+      recipe = Recipe.new(
+        title: "Tofu Rice Bowl",
+        servings: 2,
+        prep_time_minutes: -10
+      )
+
+      assert_not recipe.valid?
+      assert_includes recipe.errors.attribute_names, :prep_time_minutes
+    end
+
+    it "allows preparation time to be omitted" do
+      recipe = Recipe.new(
+        title: "Tofu Rice Bowl",
+        servings: 2,
+        prep_time_minutes: nil
+      )
+
+      assert recipe.valid?
+    end
+  end
+end

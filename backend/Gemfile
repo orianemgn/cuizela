@@ -51,3 +51,5 @@ group :development, :test do
   # Add RSpec
   gem "rspec-rails", "~> 8.1"
 end
+
+gem "minitest-spec-rails", ">= 7.4", group: :test
