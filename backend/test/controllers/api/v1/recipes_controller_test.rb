@@ -66,7 +66,7 @@ class Api::V1::RecipesControllerTest < ActionDispatch::IntegrationTest
             title: "Tofu Rice Bowl",
             servings: 2
           }
-          }, as: :json
+        }, as: :json
       end
 
       assert_response :created
@@ -100,25 +100,26 @@ class Api::V1::RecipesControllerTest < ActionDispatch::IntegrationTest
       recipe = Recipe.create!(
         title: "Tofu Rice Bowl",
         servings: 2
-        )
+      )
 
       patch "/api/v1/recipes/#{recipe.id}", 
-            params: { recipe: { servings: 4}}, 
+            params: { recipe: { servings: 4 } }, 
             as: :json
 
       assert_response :success
       body = JSON.parse(response.body)
       assert_equal 4, body["data"]["servings"]
+      assert_equal 4, recipe.reload.servings
     end
 
     it "does not update a recipe with invalid attributes" do 
       recipe = Recipe.create!(
         title: "Tofu Rice Bowl",
         servings: 2
-        )
+      )
 
       patch "/api/v1/recipes/#{recipe.id}", 
-            params: { recipe: { servings: -4}}, 
+            params: { recipe: { servings: -4 } }, 
             as: :json
 
       assert_response :unprocessable_entity
@@ -128,6 +129,35 @@ class Api::V1::RecipesControllerTest < ActionDispatch::IntegrationTest
 
       assert_includes errors["servings"], "must be greater than 0"
       assert_equal 2, recipe.reload.servings
+    end
+
+    it "returns 404 when the recipe doesn't exist" do
+      patch "/api/v1/recipes/99999", 
+            params: { recipe: { servings: 4 } }, 
+            as: :json
+
+      assert_response :not_found
+    end
+  end
+
+  describe "DELETE /api/v1/recipes/:id" do
+    it "deletes an existing recipe" do 
+      recipe = Recipe.create!(
+        title: "Tofu Rice Bowl",
+        servings: 2
+      )
+      
+      assert_difference "Recipe.count", -1 do
+        delete "/api/v1/recipes/#{recipe.id}"
+      end
+
+      assert_response :no_content
+    end
+
+    it "returns 404 when the recipe doesn't exist" do
+      delete "/api/v1/recipes/99999"
+
+      assert_response :not_found
     end
   end
 end
