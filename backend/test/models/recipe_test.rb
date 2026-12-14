@@ -79,4 +79,52 @@ class RecipeTest < ActiveSupport::TestCase
       assert recipe.valid?
     end
   end
+
+  describe "associations" do
+    it "returns steps ordered by position" do
+      recipe = create_recipe(title: "Pasta", servings: 2)
+
+      RecipeStep.create!(
+        recipe: recipe,
+        position: 2,
+        instruction: "Cook pasta"
+      )
+
+      RecipeStep.create!(
+        recipe: recipe,
+        position: 1,
+        instruction: "Boil water"
+      )
+
+      steps = recipe.recipe_steps
+
+      assert_equal ["Boil water", "Cook pasta"],
+                   steps.map(&:instruction)
+    end
+
+    it "destroys associated steps when the recipe is destroyed" do
+      recipe = create_recipe(title: "Pasta", servings: 2)
+
+      RecipeStep.create!(
+        recipe: recipe,
+        position: 1,
+        instruction: "Cook pasta"
+      )
+
+      RecipeStep.create!(
+        recipe: recipe,
+        position: 2,
+        instruction: "Cook pasta"
+      )
+
+      assert_difference "RecipeStep.count", -2 do
+        recipe.destroy!
+      end
+    end
+  end
+
+  private 
+  def create_recipe(title:, servings:, prep_time_minutes: nil)
+    Recipe.create!(title:, servings:, prep_time_minutes:)
+  end
 end

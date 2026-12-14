@@ -14,4 +14,6 @@ class Recipe < ApplicationRecord
                 greater_than_or_equal_to: 0
               }, 
               allow_nil: true
+
+    has_many :recipe_steps, -> { order(:position) }, dependent: :destroy
 end
