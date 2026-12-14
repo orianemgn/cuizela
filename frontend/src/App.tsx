@@ -1,11 +1,13 @@
-import { RecipesPage } from "./pages/RecipesPage"
+import { Routes, Route } from "react-router";
+import { RecipesPage } from "./pages/RecipesPage";
+import { RecipeDetailPage } from "./pages/RecipeDetailPage";
 
 function App() {
   return (
-    <main>
-      <h1>Cuizela</h1>
-      <RecipesPage/>
-    </main>
+    <Routes>
+      <Route path="/" element={<RecipesPage />} />
+      <Route path="/recipes/:id" element={<RecipeDetailPage />} />
+    </Routes>
   );
 }
 

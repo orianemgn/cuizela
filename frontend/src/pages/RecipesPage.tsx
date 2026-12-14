@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useRecipes } from "../hooks/useRecipes";
 import { RecipeForm } from "../components/RecipeForm";
 
@@ -22,7 +23,9 @@ export function RecipesPage() {
       ) : (
         <ul>
           {recipes.map((recipe) => (
-            <li key={recipe.id}>{recipe.title}</li>
+            <li key={recipe.id}>
+              <Link to={`/recipes/${recipe.id}`}>{recipe.title}</Link>
+            </li>
           ))}
         </ul>
       )}

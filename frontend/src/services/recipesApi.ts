@@ -29,3 +29,15 @@ export async function createRecipe(input: CreateRecipeInput): Promise<Recipe> {
 
   return body.data;
 }
+
+export async function getRecipe(id: number): Promise<Recipe> {
+  const response = await fetch(`/api/v1/recipes/${id}`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch recipe");
+  }
+
+  const body: { data: Recipe } = await response.json();
+
+  return body.data;
+}
