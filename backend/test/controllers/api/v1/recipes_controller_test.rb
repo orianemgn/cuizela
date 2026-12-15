@@ -56,6 +56,32 @@ class Api::V1::RecipesControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :not_found
     end
+
+    it "returns steps in the right order" do 
+      recipe = Recipe.create!(
+        title: "Tofu Rice Bowl",
+        servings: 2
+      )
+
+      recipe_step = RecipeStep.create!(
+        recipe: recipe,
+        position: 2, 
+        instruction: "Boil water"
+      )
+
+      recipe_step2 = RecipeStep.create!(
+        recipe: recipe,
+        position: 1, 
+        instruction: "Cook rice"
+      )
+
+      get "/api/v1/recipes/#{recipe.id}"
+
+      body = JSON.parse(response.body)
+      steps = body["data"]["recipe_steps"]
+
+      assert_equal [1, 2], steps.map { |step| step["position"] }
+    end
   end
 
   describe "POST /api/v1/recipes" do 
@@ -92,6 +118,101 @@ class Api::V1::RecipesControllerTest < ActionDispatch::IntegrationTest
 
       assert_includes errors["title"], "can't be blank"
       assert_includes errors["servings"], "must be greater than 0"
+    end
+
+    it "creates a recipe with preparation steps" do
+      recipe_params = {
+        recipe: {
+          title: "Pasta",
+          servings: 2,
+          recipe_steps_attributes: [
+            { position: 1, instruction: "Boil water" },
+            { position: 2, instruction: "Cook pasta" }
+          ]
+        }
+      }
+
+      assert_difference(
+        "Recipe.count" => 1,
+        "RecipeStep.count" => 2
+      ) do
+        post "/api/v1/recipes", params: recipe_params, as: :json
+      end
+
+      assert_response :created
+
+      body = JSON.parse(response.body)
+      assert_equal "Pasta", body["data"]["title"]
+
+      recipe = Recipe.find(body["data"]["id"])
+      
+      assert_equal(
+        ["Boil water", "Cook pasta"],
+        recipe.recipe_steps.map(&:instruction)
+      )
+    end
+
+    it "cannot create a recipe with same steps position" do
+      recipe_params = {
+        recipe: {
+          title: "Pasta",
+          servings: 2,
+          recipe_steps_attributes: [
+            { position: 1, instruction: "Boil water" },
+            { position: 1, instruction: "Cook pasta" }
+          ]
+        }
+      }
+
+      assert_no_difference ["Recipe.count", "RecipeStep.count"] do
+        post "/api/v1/recipes", params: recipe_params, as: :json
+      end
+
+      assert_response :unprocessable_entity
+    end
+
+    it "does not create a recipe with an invalid step" do
+      recipe_params = {
+        recipe: {
+          title: "Pasta",
+          servings: 2,
+          recipe_steps_attributes: [
+            { position: 1, instruction: "Boil water" },
+            { position: 2, instruction: "" }
+          ]
+        }
+      }
+    
+      assert_no_difference ["Recipe.count", "RecipeStep.count"] do
+        post "/api/v1/recipes", params: recipe_params, as: :json
+      end
+    
+      assert_response :unprocessable_entity
+    end
+
+    it "returns preparation steps in the response" do
+      recipe_params = {
+        recipe: {
+          title: "Pasta",
+          servings: 2,
+          recipe_steps_attributes: [
+            { position: 2, instruction: "Cook pasta" },
+            { position: 1, instruction: "Boil water" }
+          ]
+        }
+      }
+    
+      post "/api/v1/recipes", params: recipe_params, as: :json
+    
+      assert_response :created
+    
+      body = JSON.parse(response.body)
+      steps = body["data"]["recipe_steps"]
+    
+      assert_equal "Pasta", body["data"]["title"]
+      assert_equal [1, 2], steps.map { |step| step["position"] }
+      assert_equal ["Boil water", "Cook pasta"],
+                   steps.map { |step| step["instruction"] }
     end
   end
 

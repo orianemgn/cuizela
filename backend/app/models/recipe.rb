@@ -15,5 +15,19 @@ class Recipe < ApplicationRecord
               }, 
               allow_nil: true
 
+    validate :recipe_step_positions_must_be_unique
+
     has_many :recipe_steps, -> { order(:position) }, dependent: :destroy
+
+    accepts_nested_attributes_for :recipe_steps
+
+    private 
+
+    def recipe_step_positions_must_be_unique
+      positions = recipe_steps.map(&:position)
+
+      if positions.uniq.length != positions.length
+        errors.add(:recipe_steps, "must have unique positions")
+      end
+    end
 end

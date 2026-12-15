@@ -11,14 +11,14 @@ module Api
       end
 
       def show
-        render json: { data: @recipe }
+        render json: { data: recipe_json(@recipe) }
       end
 
       def create
         recipe = Recipe.create(recipe_params)
 
         if recipe.persisted?
-          render json: { data: recipe }, status: :created
+          render json: { data: recipe_json(recipe) }, status: :created
         else
           render json: { errors: recipe.errors.to_hash },
                  status: :unprocessable_entity
@@ -47,12 +47,23 @@ module Api
           :title,
           :description,
           :servings,
-          :prep_time_minutes
+          :prep_time_minutes,
+          recipe_steps_attributes: [:position, :instruction]
         )
       end
 
       def find_recipe
         @recipe = Recipe.find(params[:id])
+      end
+
+      def recipe_json(recipe)
+        steps = recipe.recipe_steps.sort_by(&:position)
+            
+        recipe.as_json.merge(
+          "recipe_steps" => steps.map do |step|
+            step.as_json(only: [:id, :position, :instruction])
+          end
+        )
       end
     end
   end
