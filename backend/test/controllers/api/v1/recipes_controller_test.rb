@@ -357,67 +357,55 @@ class Api::V1::RecipesControllerTest < ActionDispatch::IntegrationTest
       )
     end
 
-    it "reorders existing recipe steps" do
+    it "does not update a step with an empty instruction" do
       recipe = Recipe.create!(title: "Pasta", servings: 2)
 
-      step1 = RecipeStep.create!(
-        recipe: recipe,
+      step = recipe.recipe_steps.create!(
         position: 1,
         instruction: "Boil water"
       )
 
-      step2 = RecipeStep.create!(
-        recipe: recipe,
-        position: 2,
-        instruction: "Cook pasta"
-      )
-
-      recipe_params = {
-        recipe: {
-          recipe_steps_attributes: [
-            { id: step1.id, position: 2 },
-            { id: step2.id, position: 1 }
-          ]
-        }
-      }
-    
       patch "/api/v1/recipes/#{recipe.id}",
-            params: recipe_params,
+            params: {
+              recipe: {
+                recipe_steps_attributes: [
+                  { id: step.id, instruction: "" }
+                ]
+              }
+            },
             as: :json
-    
-      assert_response :success
-    
-      recipe.reload
-    
-      assert_equal [step2.id, step1.id],
-                   recipe.recipe_steps.map(&:id)
+          
+      assert_response :unprocessable_entity
+      assert_equal "Boil water", step.reload.instruction
     end
 
-    it "swaps recipe step positions in a transaction" do
+    it "does not allow duplicate positions when updating steps" do
       recipe = Recipe.create!(title: "Pasta", servings: 2)
         
-      step1 = RecipeStep.create!(
-        recipe: recipe,
+      step1 = recipe.recipe_steps.create!(
         position: 1,
         instruction: "Boil water"
       )
         
-      step2 = RecipeStep.create!(
-        recipe: recipe,
+      step2 = recipe.recipe_steps.create!(
         position: 2,
         instruction: "Cook pasta"
       )
         
-      RecipeStep.transaction do
-        step1.update!(position: 3)
-        step2.update!(position: 1)
-        step1.update!(position: 2)
-      end
-    
-      assert_equal(
-        ["Cook pasta", "Boil water"],
-        recipe.reload.recipe_steps.map(&:instruction)
-      )
+      patch "/api/v1/recipes/#{recipe.id}",
+            params: {
+              recipe: {
+                recipe_steps_attributes: [
+                  { id: step2.id, position: 1 }
+                ]
+              }
+            },
+            as: :json
+          
+      assert_response :unprocessable_entity
+          
+      assert_equal 1, step1.reload.position
+      assert_equal 2, step2.reload.position
     end
   end
 

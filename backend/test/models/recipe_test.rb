@@ -125,35 +125,6 @@ class RecipeTest < ActiveSupport::TestCase
     end
   end
 
-  describe "#reorder_steps!" do 
-    it "rejects incomplete step reordering" do
-      recipe = Recipe.create!(title: "Pasta", servings: 2)
-        
-      step1 = RecipeStep.create!(
-        recipe: recipe,
-        position: 1,
-        instruction: "Boil water"
-      )
-        
-      RecipeStep.create!(
-        recipe: recipe,
-        position: 2,
-        instruction: "Cook pasta"
-      )
-
-      recipe.reload
-        
-      assert_raises(ArgumentError) do
-        recipe.reorder_steps!([
-          { id: step1.id, position: 2 }
-        ])
-      end
-    
-      assert_equal [1, 2],
-                  recipe.reload.recipe_steps.map(&:position)
-    end
-  end
-
   private 
   def create_recipe(title:, servings:, prep_time_minutes: nil)
     Recipe.create!(title:, servings:, prep_time_minutes:)
