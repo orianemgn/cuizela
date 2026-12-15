@@ -96,6 +96,8 @@ class RecipeTest < ActiveSupport::TestCase
         instruction: "Boil water"
       )
 
+      recipe.reload
+
       steps = recipe.recipe_steps
 
       assert_equal ["Boil water", "Cook pasta"],
@@ -105,13 +107,13 @@ class RecipeTest < ActiveSupport::TestCase
     it "destroys associated steps when the recipe is destroyed" do
       recipe = create_recipe(title: "Pasta", servings: 2)
 
-      RecipeStep.create!(
+      recipe.recipe_steps.create!(
         recipe: recipe,
         position: 1,
-        instruction: "Cook pasta"
+        instruction: "Boil water"
       )
 
-      RecipeStep.create!(
+      recipe.recipe_steps.create!(
         recipe: recipe,
         position: 2,
         instruction: "Cook pasta"
@@ -120,6 +122,35 @@ class RecipeTest < ActiveSupport::TestCase
       assert_difference "RecipeStep.count", -2 do
         recipe.destroy!
       end
+    end
+  end
+
+  describe "#reorder_steps!" do 
+    it "rejects incomplete step reordering" do
+      recipe = Recipe.create!(title: "Pasta", servings: 2)
+        
+      step1 = RecipeStep.create!(
+        recipe: recipe,
+        position: 1,
+        instruction: "Boil water"
+      )
+        
+      RecipeStep.create!(
+        recipe: recipe,
+        position: 2,
+        instruction: "Cook pasta"
+      )
+
+      recipe.reload
+        
+      assert_raises(ArgumentError) do
+        recipe.reorder_steps!([
+          { id: step1.id, position: 2 }
+        ])
+      end
+    
+      assert_equal [1, 2],
+                  recipe.reload.recipe_steps.map(&:position)
     end
   end
 

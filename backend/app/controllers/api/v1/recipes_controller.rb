@@ -27,7 +27,7 @@ module Api
 
       def update
         if @recipe.update(recipe_params)
-          render json: { data: @recipe }, status: :ok
+          render json: { data: recipe_json(@recipe) }, status: :ok
         else
           render json: { errors: @recipe.errors.to_hash },
                  status: :unprocessable_entity
@@ -48,7 +48,7 @@ module Api
           :description,
           :servings,
           :prep_time_minutes,
-          recipe_steps_attributes: [:position, :instruction]
+          recipe_steps_attributes: [:id, :position, :instruction, :_destroy]
         )
       end
 
@@ -58,7 +58,7 @@ module Api
 
       def recipe_json(recipe)
         steps = recipe.recipe_steps.sort_by(&:position)
-            
+
         recipe.as_json.merge(
           "recipe_steps" => steps.map do |step|
             step.as_json(only: [:id, :position, :instruction])

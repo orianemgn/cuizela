@@ -259,6 +259,166 @@ class Api::V1::RecipesControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :not_found
     end
+
+    it "updates and removes recipe steps" do
+      recipe = Recipe.create!(title: "Pasta", servings: 2)
+
+      step1 = RecipeStep.create!(
+        recipe: recipe,
+        position: 1,
+        instruction: "Boil water"
+      )
+
+      step2 = RecipeStep.create!(
+        recipe: recipe,
+        position: 2,
+        instruction: "Cook pasta"
+      )
+
+      step3 = RecipeStep.create!(
+        recipe: recipe,
+        position: 3,
+        instruction: "Add sauce"
+      )
+
+      recipe_params = {
+        recipe: {
+          recipe_steps_attributes: [
+            { id: step1.id, position: 1, instruction: "Boil water" },
+            { id: step2.id, position: 2, instruction: "Add tomatoes" },
+            { id: step3.id, _destroy: true }
+          ]
+        }
+      }
+    
+      patch "/api/v1/recipes/#{recipe.id}",
+            params: recipe_params,
+            as: :json
+    
+      assert_response :success
+    
+      recipe.reload
+    
+      assert_equal 2, recipe.recipe_steps.count
+      assert_equal ["Boil water", "Add tomatoes"],
+                   recipe.recipe_steps.map(&:instruction)
+    
+      assert_equal [step1.id, step2.id],
+                   recipe.recipe_steps.map(&:id)
+    
+      assert_not RecipeStep.exists?(step3.id)
+    end
+
+    it "adds a new step to an existing recipe" do
+      recipe = Recipe.create!(title: "Pasta", servings: 2)
+    
+      step1 = RecipeStep.create!(
+        recipe: recipe,
+        position: 1,
+        instruction: "Boil water"
+      )
+    
+      step2 = RecipeStep.create!(
+        recipe: recipe,
+        position: 2,
+        instruction: "Cook pasta"
+      )
+    
+      recipe_params = {
+        recipe: {
+          recipe_steps_attributes: [
+            { id: step1.id, position: 1, instruction: "Boil water" },
+            { id: step2.id, position: 2, instruction: "Cook pasta" },
+            { position: 3, instruction: "Add sauce" }
+          ]
+        }
+      }
+    
+      assert_difference "RecipeStep.count", 1 do
+        patch "/api/v1/recipes/#{recipe.id}",
+              params: recipe_params,
+              as: :json
+      end
+    
+      assert_response :success
+    
+      recipe.reload
+    
+      assert_equal 3, recipe.recipe_steps.count
+    
+      assert_equal(
+        ["Boil water", "Cook pasta", "Add sauce"],
+        recipe.recipe_steps.map(&:instruction)
+      )
+    
+      assert_equal(
+        [step1.id, step2.id],
+        recipe.recipe_steps.first(2).map(&:id)
+      )
+    end
+
+    it "reorders existing recipe steps" do
+      recipe = Recipe.create!(title: "Pasta", servings: 2)
+
+      step1 = RecipeStep.create!(
+        recipe: recipe,
+        position: 1,
+        instruction: "Boil water"
+      )
+
+      step2 = RecipeStep.create!(
+        recipe: recipe,
+        position: 2,
+        instruction: "Cook pasta"
+      )
+
+      recipe_params = {
+        recipe: {
+          recipe_steps_attributes: [
+            { id: step1.id, position: 2 },
+            { id: step2.id, position: 1 }
+          ]
+        }
+      }
+    
+      patch "/api/v1/recipes/#{recipe.id}",
+            params: recipe_params,
+            as: :json
+    
+      assert_response :success
+    
+      recipe.reload
+    
+      assert_equal [step2.id, step1.id],
+                   recipe.recipe_steps.map(&:id)
+    end
+
+    it "swaps recipe step positions in a transaction" do
+      recipe = Recipe.create!(title: "Pasta", servings: 2)
+        
+      step1 = RecipeStep.create!(
+        recipe: recipe,
+        position: 1,
+        instruction: "Boil water"
+      )
+        
+      step2 = RecipeStep.create!(
+        recipe: recipe,
+        position: 2,
+        instruction: "Cook pasta"
+      )
+        
+      RecipeStep.transaction do
+        step1.update!(position: 3)
+        step2.update!(position: 1)
+        step1.update!(position: 2)
+      end
+    
+      assert_equal(
+        ["Cook pasta", "Boil water"],
+        recipe.reload.recipe_steps.map(&:instruction)
+      )
+    end
   end
 
   describe "DELETE /api/v1/recipes/:id" do
