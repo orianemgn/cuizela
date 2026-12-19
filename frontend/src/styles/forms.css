@@ -1,0 +1,308 @@
+/* Forms */
+
+.recipe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+}
+
+.recipe-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recipe-form label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.recipe-form input,
+.recipe-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  color: var(--color-text);
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  outline: none;
+}
+
+.recipe-form input:focus,
+.recipe-form textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgb(136 85 233 / 12%);
+}
+
+.recipe-form textarea {
+  resize: vertical;
+}
+
+.recipe-form h3 {
+  margin-bottom: 12px;
+}
+
+.recipe-form button {
+  align-self: flex-start;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: white;
+  font-weight: 600;
+}
+
+.recipe-form button:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.recipe-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.recipe-form p {
+  margin: 0;
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+  .recipe-form {
+    padding: 20px 16px;
+  }
+
+  .recipe-form button {
+    width: 100%;
+  }
+}
+
+/* Form button variants */
+
+.recipe-form .button-primary {
+  background: var(--color-primary);
+  color: white;
+}
+
+.recipe-form .button-secondary {
+  background: #eee7ff;
+  color: #6135b8;
+}
+
+.recipe-form .button-secondary:hover:not(:disabled) {
+  background: #e0d4ff;
+}
+
+.recipe-form .button-danger {
+  background: #ffe8e2;
+  color: #a9362c;
+}
+
+.recipe-form .button-danger:hover:not(:disabled) {
+  background: #ffd5ca;
+}
+
+.recipe-form .button-secondary,
+.recipe-form .button-danger {
+  align-self: flex-start;
+}
+
+.recipe-form button:focus-visible,
+.site-nav a:focus-visible {
+  outline: 3px solid var(--color-coral);
+  outline-offset: 3px;
+}
+
+/* Edit recipe page */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 24px;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--color-primary);
+}
+
+.edit-page-header {
+  margin-bottom: 32px;
+}
+
+.edit-page-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -0.04em;
+}
+
+.edit-page-header p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+/* Form layout */
+
+.recipe-form .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.recipe-form .form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.recipe-form .form-row .form-field {
+  flex: 1;
+}
+
+.field-error {
+  color: #b23e34;
+  font-size: 0.85rem;
+}
+
+/* Preparation steps */
+
+.recipe-steps-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.section-heading h2 {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+}
+
+.section-heading p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.recipe-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.recipe-form .recipe-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recipe-step-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.recipe-form .recipe-step-actions .button-danger {
+  width: auto;
+  min-height: 36px;
+  align-self: flex-end;
+  padding: 8px 14px;
+  background: #ffe8e2;
+  color: #a9362c;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.recipe-form .recipe-step-actions .button-danger:hover {
+  background: #ffd5ca;
+}
+
+.recipe-form .add-step-button {
+  align-self: flex-start;
+  width: auto;
+  min-height: 44px;
+  padding: 10px 18px;
+  color: #6135b8;
+  background: #eee7ff;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.recipe-form .add-step-button:hover {
+  background: #e0d4ff;
+}
+
+.empty-steps {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+/* Form footer */
+
+.recipe-form .form-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.recipe-form .form-actions .button-primary,
+.recipe-form .form-actions .button-outline {
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+  align-self: stretch;
+}
+
+.button-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  background: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button-outline:hover {
+  background: #f3eff8;
+}
+
+/* Tablet and desktop */
+
+@media (min-width: 640px) {
+  .recipe-form .form-row {
+    flex-direction: row;
+  }
+
+  .recipe-form .form-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .recipe-form .form-actions .button-primary,
+  .recipe-form .form-actions .button-outline {
+    width: auto;
+    align-self: center;
+  }
+}

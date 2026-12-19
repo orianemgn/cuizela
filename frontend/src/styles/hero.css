@@ -1,0 +1,123 @@
+/* Recipes hero — Bold Minimal + Retro Pop */
+
+.recipes-hero {
+  position: relative;
+  min-height: 390px;
+  padding: 48px 0 32px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.recipes-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 460px;
+}
+
+.recipes-hero h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3.2rem, 11vw, 5.8rem);
+  font-weight: 900;
+  line-height: 0.96;
+  letter-spacing: -0.065em;
+}
+
+.recipes-hero p {
+  margin: 24px 0 28px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.hero-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  padding: 14px 26px;
+  font-size: 1rem;
+}
+
+.hero-button span {
+  font-size: 1.7rem;
+  line-height: 0.8;
+  font-weight: 400;
+}
+
+/* Decorative illustrations */
+
+.recipes-hero-decoration {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Mobile first */
+
+.lavender-blob {
+  position: absolute;
+  width: 280px;
+  height: 300px;
+  top: -10px;
+  right: -120px;
+
+  background: #d7baf7;
+  border-radius: 47% 53% 42% 58% / 35% 45% 55% 65%;
+  transform: rotate(-28deg);
+}
+
+.tomato-illustration {
+  position: absolute;
+  width: 190px;
+  height: auto;
+  top: 100px;
+  right: -35px;
+  transform: rotate(12deg);
+}
+
+/* Wider screens */
+
+@media (min-width: 768px) {
+  .recipes-hero {
+    min-height: 460px;
+    padding: 75px 32px 48px;
+  }
+
+  .recipes-hero h1 {
+    font-size: clamp(4.5rem, 7vw, 6.5rem);
+  }
+
+  .lavender-blob {
+    width: 470px;
+    height: 440px;
+    top: -80px;
+    right: -130px;
+  }
+
+  .tomato-illustration {
+    width: 310px;
+    top: 85px;
+    right: -30px;
+  }
+}
+
+/* Small mobile screens */
+
+@media (max-width: 380px) {
+  .recipes-hero h1 {
+    font-size: 3rem;
+  }
+
+  .recipes-hero p {
+    max-width: 220px;
+    font-size: 0.9rem;
+  }
+
+  .tomato-illustration {
+    width: 150px;
+    right: -100px;
+  }
+}

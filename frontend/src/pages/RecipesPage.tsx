@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { useRecipes } from "../hooks/useRecipes";
 import { useDeleteRecipe } from "../hooks/useDeleteRecipe";
-import { TomatoIllustration } from "../components/TomatoIllustration";
+import { RecipesHero } from "../components/RecipesHero";
 
 export function RecipesPage() {
   const { data: recipes, isPending, isError } = useRecipes();
@@ -22,65 +22,79 @@ export function RecipesPage() {
 
   return (
     <main className="page-container">
-      <section className="recipes-hero">
-        <div className="recipes-hero-content">
-          <span className="hero-eyebrow">YOUR PERSONAL COOKBOOK</span>
+      <main className="page-container">
+        <RecipesHero />
 
-          <h1>
-            What's cooking
-            <span> today?</span>
-          </h1>
+        <section className="recipes-section">
+          <h2>My recipes</h2>
 
-          <p>Your favorite recipes, all in one delicious place.</p>
+          {/* Your existing recipes list */}
+        </section>
+      </main>
 
-          <Link to="/recipes/new" className="button button-primary">
-            + New recipe
-          </Link>
+      <section className="recipes-section">
+        <div className="recipes-section-header">
+          <h2>My recipes</h2>
+          <span>{recipes.length} recipes</span>
         </div>
 
-        <div className="recipes-hero-art" aria-hidden="true">
-          <TomatoIllustration />
-        </div>
+        {recipes.length === 0 ? (
+          <p>You don't have any recipes yet.</p>
+        ) : (
+          <div className="recipes-list">
+            {recipes.map((recipe) => (
+              <article className="recipe-card" key={recipe.id}>
+                <div className="recipe-card-content">
+                  <Link
+                    to={`/recipes/${recipe.id}`}
+                    className="recipe-card-title"
+                  >
+                    {recipe.title}
+                  </Link>
+
+                  <div className="recipe-card-meta">
+                    <span>{recipe.servings} servings</span>
+
+                    {recipe.prep_time_minutes !== null && (
+                      <span>{recipe.prep_time_minutes} min</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="recipe-card-actions">
+                  <button
+                    type="button"
+                    className="button-delete"
+                    disabled={isDeleting}
+                    onClick={() => {
+                      if (window.confirm(`Delete "${recipe.title}"?`)) {
+                        deleteRecipe(recipe.id);
+                      }
+                    }}
+                  >
+                    Delete
+                  </button>
+
+                  <Link
+                    to={`/recipes/${recipe.id}`}
+                    className="recipe-card-arrow"
+                    aria-label={`View ${recipe.title}`}
+                  >
+                    →
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {/* Display API errors if deletion fails */}
+        {deleteError && (
+          <p className="delete-error" role="alert">
+            Failed to delete recipe: {deleteError.message}
+          </p>
+        )}
       </section>
-
-      <h2>Recipes</h2>
-
-      {recipes.length === 0 ? (
-        <p>You don't have any recipes yet.</p>
-      ) : (
-        <div className="recipes-list">
-          {recipes.map((recipe) => (
-            <article className="recipe-card" key={recipe.id}>
-              <div className="recipe-card-content">
-                <h2>
-                  <Link to={`/recipes/${recipe.id}`}>{recipe.title}</Link>
-                </h2>
-
-                <p>{recipe.servings} servings</p>
-
-                {recipe.prep_time_minutes !== null && (
-                  <p>{recipe.prep_time_minutes} min</p>
-                )}
-              </div>
-
-              <button
-                type="button"
-                className="button-delete"
-                disabled={isDeleting}
-                onClick={() => {
-                  if (window.confirm(`Delete "${recipe.title}"?`)) {
-                    deleteRecipe(recipe.id);
-                  }
-                }}
-              >
-                Delete
-              </button>
-            </article>
-          ))}
-        </div>
-      )}
-
-      {deleteError && <p>Failed to delete recipe: {deleteError.message}</p>}
     </main>
   );
 }
