@@ -1,10 +1,11 @@
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { useCreateRecipe } from "../hooks/useCreateRecipe";
 import { ApiValidationError } from "../services/ApiValidationError";
 import type { CreateRecipeInput } from "../types/recipe";
 
 export function RecipeForm() {
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -16,10 +17,16 @@ export function RecipeForm() {
       description: "",
       servings: 2,
       prep_time_minutes: undefined,
+      recipe_steps_attributes: [],
     },
   });
 
   const { mutate, isPending, error } = useCreateRecipe();
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "recipe_steps_attributes",
+  });
 
   const onSubmit = (data: CreateRecipeInput) => {
     mutate(data, {
@@ -132,6 +139,42 @@ export function RecipeForm() {
 
         {errors.prep_time_minutes && <p>{errors.prep_time_minutes.message}</p>}
       </div>
+
+      {fields.map((field, index) => (
+        <div key={field.id}>
+          <label htmlFor={`step-${index}`}>Step {index + 1}</label>
+
+          <input
+            id={`step-${index}`}
+            {...register(`recipe_steps_attributes.${index}.instruction`, {
+              required: "Instruction is required",
+            })}
+          />
+
+          <input
+            type="hidden"
+            {...register(`recipe_steps_attributes.${index}.position`, {
+              valueAsNumber: true,
+            })}
+          />
+
+          <button type="button" onClick={() => remove(index)}>
+            Remove
+          </button>
+        </div>
+      ))}
+
+      <button
+        type="button"
+        onClick={() =>
+          append({
+            position: fields.length + 1,
+            instruction: "",
+          })
+        }
+      >
+        Add step
+      </button>
 
       {error && !(error instanceof ApiValidationError) && (
         <p>Failed to create recipe. Please try again.</p>
