@@ -77,3 +77,17 @@ export async function updateRecipe(
 
   return body.data;
 }
+
+export async function deleteRecipe(id: number): Promise<void> {
+  console.log("Deleting recipe:", id);
+
+  const response = await fetch(`/api/v1/recipes/${id}`, {
+    method: "DELETE",
+  });
+
+  console.log("DELETE response:", response.status);
+
+  if (!response.ok) {
+    throw new Error(`Failed to delete recipe (${response.status})`);
+  }
+}
