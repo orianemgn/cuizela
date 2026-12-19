@@ -8,49 +8,90 @@ export function RecipeDetailPage() {
   const { data: recipe, isPending, isError } = useRecipe(recipeId);
 
   if (!id || !Number.isInteger(recipeId) || recipeId <= 0) {
-    return <p>Invalid recipe ID.</p>;
+    return (
+      <main className="page-container">
+        <p role="alert">Invalid recipe ID.</p>
+      </main>
+    );
   }
 
   if (isPending) {
-    return <p>Loading recipe...</p>;
+    return (
+      <main className="page-container">
+        <p>Loading recipe...</p>
+      </main>
+    );
   }
 
   if (isError) {
-    return <p>Could not load recipe.</p>;
+    return (
+      <main className="page-container">
+        <p role="alert">Could not load recipe.</p>
+      </main>
+    );
   }
 
   if (!recipe) {
-    return <p>Recipe not found.</p>;
+    return (
+      <main className="page-container">
+        <p>Recipe not found.</p>
+      </main>
+    );
   }
 
   return (
-    <main>
-      <Link to="/">Back to recipes</Link>
+    <main className="page-container recipe-detail-page">
+      <Link to="/recipes" className="back-link">
+        <span aria-hidden="true">←</span>
+        Back to recipes
+      </Link>
 
-      <h1>{recipe.title}</h1>
+      <header className="recipe-detail-header">
+        <span className="recipe-detail-eyebrow">FROM YOUR COOKBOOK</span>
 
-      {recipe.description && <p>{recipe.description}</p>}
+        <h1>{recipe.title}</h1>
 
-      <p>Servings: {recipe.servings}</p>
+        {recipe.description && (
+          <p className="recipe-detail-description">{recipe.description}</p>
+        )}
 
-      {recipe.prep_time_minutes !== null && (
-        <p>Preparation time: {recipe.prep_time_minutes} min</p>
-      )}
+        <div className="recipe-detail-toolbar">
+          <div className="recipe-detail-meta">
+            <span>{recipe.servings} servings</span>
 
-      <h2> Preparation:</h2>
-      {recipe.recipe_steps.length === 0 ? (
-        <p>No preparation steps yet.</p>
-      ) : (
-        <div>
-          {recipe.recipe_steps.map((step, index) => (
-            <p key={step.id}>
-              {index + 1}. {step.instruction}
-            </p>
-          ))}
+            {recipe.prep_time_minutes !== null && (
+              <span>{recipe.prep_time_minutes} min</span>
+            )}
+          </div>
+
+          <Link
+            to={`/recipes/${recipe.id}/edit`}
+            className="button button-primary recipe-edit-button"
+          >
+            Edit recipe
+          </Link>
         </div>
-      )}
+      </header>
 
-      <Link to={`/recipes/${recipe.id}/edit`}>Edit recipe</Link>
+      <section className="recipe-detail-preparation">
+        <h2>Preparation</h2>
+
+        {recipe.recipe_steps.length === 0 ? (
+          <p className="recipe-detail-empty">No preparation steps yet.</p>
+        ) : (
+          <ol className="recipe-detail-steps">
+            {recipe.recipe_steps.map((step, index) => (
+              <li key={step.id} className="recipe-detail-step">
+                <span className="recipe-detail-step-number" aria-hidden="true">
+                  {index + 1}
+                </span>
+
+                <p>{step.instruction}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
     </main>
   );
 }

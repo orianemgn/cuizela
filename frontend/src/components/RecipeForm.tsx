@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useCreateRecipe } from "../hooks/useCreateRecipe";
 import { ApiValidationError } from "../services/ApiValidationError";
@@ -65,14 +66,15 @@ export function RecipeForm() {
 
   return (
     <form className="recipe-form" onSubmit={handleSubmit(onSubmit)}>
-      <h2>Create a recipe</h2>
+      {/* Recipe information */}
 
-      <div>
+      <div className="form-field">
         <label htmlFor="title">Recipe title *</label>
 
         <input
           id="title"
           type="text"
+          placeholder="e.g. Creamy tomato pasta"
           {...register("title", {
             required: "Title is required",
             validate: (value) =>
@@ -80,10 +82,14 @@ export function RecipeForm() {
           })}
         />
 
-        {errors.title && <p>{errors.title.message}</p>}
+        {errors.title && (
+          <p className="field-error" role="alert">
+            {errors.title.message}
+          </p>
+        )}
       </div>
 
-      <div>
+      <div className="form-field">
         <label htmlFor="description">Description</label>
 
         <textarea
@@ -92,99 +98,129 @@ export function RecipeForm() {
           placeholder="Describe your recipe..."
           {...register("description")}
         />
+
+        {errors.description && (
+          <p className="field-error" role="alert">
+            {errors.description.message}
+          </p>
+        )}
       </div>
 
-      <div>
-        <label htmlFor="servings">Servings *</label>
+      <div className="form-row">
+        <div className="form-field">
+          <label htmlFor="servings">Servings *</label>
 
-        <input
-          id="servings"
-          type="number"
-          min="1"
-          step="1"
-          {...register("servings", {
-            valueAsNumber: true,
-            min: {
-              value: 1,
-              message: "Servings must be at least 1",
-            },
-            validate: (value) => {
-              if (!Number.isFinite(value)) {
-                return "Servings is required";
-              }
+          <input
+            id="servings"
+            type="number"
+            min="1"
+            step="1"
+            {...register("servings", {
+              valueAsNumber: true,
+              min: {
+                value: 1,
+                message: "Servings must be at least 1",
+              },
+              validate: (value) => {
+                if (!Number.isFinite(value)) {
+                  return "Servings is required";
+                }
 
-              if (!Number.isInteger(value)) {
-                return "Servings must be a whole number";
-              }
+                if (!Number.isInteger(value)) {
+                  return "Servings must be a whole number";
+                }
 
-              return true;
-            },
-          })}
-        />
+                return true;
+              },
+            })}
+          />
 
-        {errors.servings && <p>{errors.servings.message}</p>}
+          {errors.servings && (
+            <p className="field-error" role="alert">
+              {errors.servings.message}
+            </p>
+          )}
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="prep_time_minutes">Preparation time (minutes)</label>
+
+          <input
+            id="prep_time_minutes"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="e.g. 20"
+            {...register("prep_time_minutes", {
+              setValueAs: (value) => (value === "" ? undefined : Number(value)),
+              min: {
+                value: 0,
+                message: "Preparation time cannot be negative",
+              },
+              validate: (value) =>
+                value === undefined ||
+                Number.isInteger(value) ||
+                "Preparation time must be a whole number",
+            })}
+          />
+
+          {errors.prep_time_minutes && (
+            <p className="field-error" role="alert">
+              {errors.prep_time_minutes.message}
+            </p>
+          )}
+        </div>
       </div>
 
-      <div>
-        <label htmlFor="prep_time_minutes">Preparation time (minutes)</label>
+      {/* Preparation steps */}
 
-        <input
-          id="prep_time_minutes"
-          type="number"
-          min="0"
-          step="1"
-          placeholder="e.g. 20"
-          {...register("prep_time_minutes", {
-            setValueAs: (value) => (value === "" ? undefined : Number(value)),
-            min: {
-              value: 0,
-              message: "Preparation time cannot be negative",
-            },
-            validate: (value) =>
-              value === undefined ||
-              Number.isInteger(value) ||
-              "Preparation time must be a whole number",
-          })}
-        />
+      <section className="recipe-steps-section">
+        <div className="section-heading">
+          <h2>Preparation steps</h2>
+          <p>Write each instruction in the order it should happen.</p>
+        </div>
 
-        {errors.prep_time_minutes && <p>{errors.prep_time_minutes.message}</p>}
-      </div>
+        <div className="recipe-steps-list">
+          {fields.map((field, index) => (
+            <div className="recipe-step" key={field.id}>
+              <div className="form-field">
+                <label htmlFor={`step-${index}`}>Instruction {index + 1}</label>
 
-      <div>
-        <h3>Preparation steps</h3>
+                <textarea
+                  id={`step-${index}`}
+                  rows={2}
+                  placeholder="e.g. Cook the pasta for 10 minutes"
+                  {...register(`recipe_steps_attributes.${index}.instruction`, {
+                    required: "Instruction is required",
+                    validate: (value) =>
+                      (value?.trim().length ?? 0) > 0 ||
+                      "Instruction cannot be blank",
+                  })}
+                />
 
-        {fields.map((field, index) => (
-          <div key={field.id}>
-            <label htmlFor={`step-${index}`}>Step {index + 1}</label>
+                {errors.recipe_steps_attributes?.[index]?.instruction && (
+                  <p className="field-error" role="alert">
+                    {errors.recipe_steps_attributes[index].instruction.message}
+                  </p>
+                )}
+              </div>
 
-            <input
-              id={`step-${index}`}
-              type="text"
-              {...register(`recipe_steps_attributes.${index}.instruction`, {
-                required: "Instruction is required",
-                validate: (value) =>
-                  (value?.trim().length ?? 0) > 0 ||
-                  "Instruction cannot be blank",
-              })}
-            />
-
-            {errors.recipe_steps_attributes?.[index]?.instruction && (
-              <p>{errors.recipe_steps_attributes[index].instruction.message}</p>
-            )}
-
-            <button
-              type="button"
-              className="button-danger"
-              onClick={() => remove(index)}
-            >
-              Remove
-            </button>
-          </div>
-        ))}
+              <div className="recipe-step-actions">
+                <button
+                  type="button"
+                  className="button-danger"
+                  onClick={() => remove(index)}
+                >
+                  Remove step
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
 
         <button
           type="button"
-          className="button-secondary"
+          className="button-secondary add-step-button"
           onClick={() =>
             append({
               position: fields.length + 1,
@@ -194,15 +230,27 @@ export function RecipeForm() {
         >
           + Add step
         </button>
-      </div>
+      </section>
+
+      {/* General API errors */}
 
       {error && !(error instanceof ApiValidationError) && (
-        <p>Failed to create recipe. Please try again.</p>
+        <p className="field-error" role="alert">
+          Failed to create recipe: {error.message}
+        </p>
       )}
 
-      <button type="submit" className="button-primary" disabled={isPending}>
-        {isPending ? "Creating..." : "Create recipe"}
-      </button>
+      {/* Form actions */}
+
+      <div className="form-actions">
+        <Link to="/recipes" className="button button-outline">
+          Cancel
+        </Link>
+
+        <button type="submit" className="button-primary" disabled={isPending}>
+          {isPending ? "Creating..." : "Create recipe"}
+        </button>
+      </div>
     </form>
   );
 }
