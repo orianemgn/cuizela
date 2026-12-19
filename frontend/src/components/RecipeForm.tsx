@@ -64,7 +64,7 @@ export function RecipeForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form className="recipe-form" onSubmit={handleSubmit(onSubmit)}>
       <h2>Create a recipe</h2>
 
       <div>
@@ -172,7 +172,11 @@ export function RecipeForm() {
               <p>{errors.recipe_steps_attributes[index].instruction.message}</p>
             )}
 
-            <button type="button" onClick={() => remove(index)}>
+            <button
+              type="button"
+              className="button-danger"
+              onClick={() => remove(index)}
+            >
               Remove
             </button>
           </div>
@@ -180,6 +184,7 @@ export function RecipeForm() {
 
         <button
           type="button"
+          className="button-secondary"
           onClick={() =>
             append({
               position: fields.length + 1,
@@ -187,7 +192,7 @@ export function RecipeForm() {
             })
           }
         >
-          Add step
+          + Add step
         </button>
       </div>
 
@@ -195,7 +200,7 @@ export function RecipeForm() {
         <p>Failed to create recipe. Please try again.</p>
       )}
 
-      <button type="submit" disabled={isPending}>
+      <button type="submit" className="button-primary" disabled={isPending}>
         {isPending ? "Creating..." : "Create recipe"}
       </button>
     </form>
