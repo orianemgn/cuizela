@@ -1,4 +1,8 @@
-import type { Recipe, CreateRecipeInput } from "../types/recipe";
+import type {
+  Recipe,
+  CreateRecipeInput,
+  UpdateRecipeInput,
+} from "../types/recipe";
 import { ApiValidationError } from "./ApiValidationError";
 
 export async function getRecipes(): Promise<Recipe[]> {
@@ -41,6 +45,32 @@ export async function getRecipe(id: number): Promise<Recipe> {
 
   if (!response.ok) {
     throw new Error("Failed to fetch recipe");
+  }
+
+  const body: { data: Recipe } = await response.json();
+
+  return body.data;
+}
+
+export async function updateRecipe(
+  id: number,
+  input: UpdateRecipeInput,
+): Promise<Recipe> {
+  const response = await fetch(`/api/v1/recipes/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ recipe: input }),
+  });
+
+  if (response.status === 422) {
+    const body: { errors: Record<string, string[]> } = await response.json();
+    throw new ApiValidationError(body.errors);
+  }
+
+  if (!response.ok) {
+    throw new Error("Failed to update recipe");
   }
 
   const body: { data: Recipe } = await response.json();

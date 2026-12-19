@@ -163,7 +163,8 @@ export function RecipeForm() {
               {...register(`recipe_steps_attributes.${index}.instruction`, {
                 required: "Instruction is required",
                 validate: (value) =>
-                  value.trim().length > 0 || "Instruction cannot be blank",
+                  (value?.trim().length ?? 0) > 0 ||
+                  "Instruction cannot be blank",
               })}
             />
 

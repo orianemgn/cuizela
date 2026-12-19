@@ -49,6 +49,8 @@ export function RecipeDetailPage() {
           ))}
         </div>
       )}
+
+      <Link to={`/recipes/${recipe.id}/edit`}>Edit recipe</Link>
     </main>
   );
 }
