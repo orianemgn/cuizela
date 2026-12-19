@@ -36,6 +36,19 @@ export function RecipeDetailPage() {
       {recipe.prep_time_minutes !== null && (
         <p>Preparation time: {recipe.prep_time_minutes} min</p>
       )}
+
+      <h2> Preparation:</h2>
+      {recipe.recipe_steps.length === 0 ? (
+        <p>No preparation steps yet.</p>
+      ) : (
+        <div>
+          {recipe.recipe_steps.map((step, index) => (
+            <p key={step.id}>
+              {index + 1}. {step.instruction}
+            </p>
+          ))}
+        </div>
+      )}
     </main>
   );
 }
