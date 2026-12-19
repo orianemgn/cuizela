@@ -428,5 +428,24 @@ class Api::V1::RecipesControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :not_found
     end
+
+    it "destroys steps created independently" do
+      recipe = Recipe.create!(title: "Pasta", servings: 2)
+        
+      step = RecipeStep.create!(
+        recipe: recipe,
+        position: 1,
+        instruction: "Boil water"
+      )
+        
+      assert RecipeStep.exists?(step.id)
+        
+      assert_difference ["Recipe.count", "RecipeStep.count"], -1 do
+        delete "/api/v1/recipes/#{recipe.id}"
+      end
+    
+      assert_response :no_content
+      assert_not RecipeStep.exists?(step.id)
+    end
   end
 end
