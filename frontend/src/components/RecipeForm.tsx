@@ -29,7 +29,17 @@ export function RecipeForm() {
   });
 
   const onSubmit = (data: CreateRecipeInput) => {
-    mutate(data, {
+    const payload: CreateRecipeInput = {
+      ...data,
+      recipe_steps_attributes: data.recipe_steps_attributes?.map(
+        (step, index) => ({
+          ...step,
+          position: index + 1,
+        }),
+      ),
+    };
+
+    mutate(payload, {
       onSuccess: () => {
         reset();
       },
@@ -140,41 +150,45 @@ export function RecipeForm() {
         {errors.prep_time_minutes && <p>{errors.prep_time_minutes.message}</p>}
       </div>
 
-      {fields.map((field, index) => (
-        <div key={field.id}>
-          <label htmlFor={`step-${index}`}>Step {index + 1}</label>
+      <div>
+        <h3>Preparation steps</h3>
 
-          <input
-            id={`step-${index}`}
-            {...register(`recipe_steps_attributes.${index}.instruction`, {
-              required: "Instruction is required",
-            })}
-          />
+        {fields.map((field, index) => (
+          <div key={field.id}>
+            <label htmlFor={`step-${index}`}>Step {index + 1}</label>
 
-          <input
-            type="hidden"
-            {...register(`recipe_steps_attributes.${index}.position`, {
-              valueAsNumber: true,
-            })}
-          />
+            <input
+              id={`step-${index}`}
+              type="text"
+              {...register(`recipe_steps_attributes.${index}.instruction`, {
+                required: "Instruction is required",
+                validate: (value) =>
+                  value.trim().length > 0 || "Instruction cannot be blank",
+              })}
+            />
 
-          <button type="button" onClick={() => remove(index)}>
-            Remove
-          </button>
-        </div>
-      ))}
+            {errors.recipe_steps_attributes?.[index]?.instruction && (
+              <p>{errors.recipe_steps_attributes[index].instruction.message}</p>
+            )}
 
-      <button
-        type="button"
-        onClick={() =>
-          append({
-            position: fields.length + 1,
-            instruction: "",
-          })
-        }
-      >
-        Add step
-      </button>
+            <button type="button" onClick={() => remove(index)}>
+              Remove
+            </button>
+          </div>
+        ))}
+
+        <button
+          type="button"
+          onClick={() =>
+            append({
+              position: fields.length + 1,
+              instruction: "",
+            })
+          }
+        >
+          Add step
+        </button>
+      </div>
 
       {error && !(error instanceof ApiValidationError) && (
         <p>Failed to create recipe. Please try again.</p>

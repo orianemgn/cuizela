@@ -1,4 +1,5 @@
 import type { Recipe, CreateRecipeInput } from "../types/recipe";
+import { ApiValidationError } from "./ApiValidationError";
 
 export async function getRecipes(): Promise<Recipe[]> {
   const response = await fetch("/api/v1/recipes");
@@ -21,8 +22,13 @@ export async function createRecipe(input: CreateRecipeInput): Promise<Recipe> {
     body: JSON.stringify({ recipe: input }),
   });
 
+  if (response.status === 422) {
+    const body: { errors: Record<string, string[]> } = await response.json();
+    throw new ApiValidationError(body.errors);
+  }
+
   if (!response.ok) {
-    throw new Error("Failed to create recipes");
+    throw new Error("Failed to create recipe");
   }
 
   const body: { data: Recipe } = await response.json();
