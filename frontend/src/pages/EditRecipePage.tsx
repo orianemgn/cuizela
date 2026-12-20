@@ -1,35 +1,29 @@
 import { useEffect } from "react";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import {
+  FormProvider,
+  useFieldArray,
+  useForm,
+  useWatch,
+} from "react-hook-form";
 import { Link, useParams } from "react-router";
 
+import { RecipeFields } from "../components/recipes/RecipeFields";
 import { useRecipe } from "../hooks/useRecipe";
 import { useUpdateRecipe } from "../hooks/useUpdateRecipe";
 import { ApiValidationError } from "../services/ApiValidationError";
 import type { UpdateRecipeInput } from "../types/recipe";
 
 export function EditRecipePage() {
-  // Get the recipe ID from the URL
   const { id } = useParams();
   const recipeId = Number(id);
 
-  // Fetch the existing recipe from Rails
   const {
     data: recipe,
     isPending: isLoading,
     isError: isLoadingError,
   } = useRecipe(recipeId);
 
-  // Initialize the edit form
-  const {
-    control,
-    register,
-    handleSubmit,
-    reset,
-    getValues,
-    setValue,
-    setError,
-    formState: { errors, isDirty },
-  } = useForm<UpdateRecipeInput>({
+  const methods = useForm<UpdateRecipeInput>({
     defaultValues: {
       title: "",
       description: "",
@@ -39,26 +33,34 @@ export function EditRecipePage() {
     },
   });
 
-  // Mutation used to save changes to Rails
+  const {
+    control,
+    register,
+    handleSubmit,
+    reset,
+    getValues,
+    setValue,
+    setError,
+    formState: { errors, isDirty },
+  } = methods;
+
   const {
     mutate,
     isPending: isUpdating,
     error: updateError,
   } = useUpdateRecipe();
 
-  // Manage the dynamic array of preparation steps
   const { fields, append, remove } = useFieldArray({
     control,
     name: "recipe_steps_attributes",
   });
 
-  // Watch changes to steps, including deletion flags
   const watchedSteps = useWatch({
     control,
     name: "recipe_steps_attributes",
   });
 
-  // Populate the form without overwriting unsaved changes
+  // Populate the form without overwriting user edits.
   useEffect(() => {
     if (recipe && !isDirty) {
       reset({
@@ -75,7 +77,7 @@ export function EditRecipePage() {
     }
   }, [recipe, reset, isDirty]);
 
-  // Add a new step after the highest existing position
+  // New steps are added after the highest position.
   const addStep = () => {
     const steps = getValues("recipe_steps_attributes") ?? [];
 
@@ -88,8 +90,8 @@ export function EditRecipePage() {
     });
   };
 
-  // Mark saved steps for deletion.
-  // Remove unsaved steps directly from the form.
+  // Existing steps must be marked for deletion.
+  // Unsaved steps can simply be removed.
   const removeStep = (index: number) => {
     const step = getValues(`recipe_steps_attributes.${index}`);
 
@@ -102,7 +104,6 @@ export function EditRecipePage() {
     }
   };
 
-  // Send updated values to Rails
   const onSubmit = (data: UpdateRecipeInput) => {
     const input: UpdateRecipeInput = {
       ...data,
@@ -138,24 +139,38 @@ export function EditRecipePage() {
     );
   };
 
-  // Handle loading and error states
   if (!id || !Number.isInteger(recipeId) || recipeId <= 0) {
-    return <p>Invalid recipe ID.</p>;
+    return (
+      <main className="page-container">
+        <p role="alert">Invalid recipe ID.</p>
+      </main>
+    );
   }
 
   if (isLoading) {
-    return <p>Loading recipe...</p>;
+    return (
+      <main className="page-container">
+        <p>Loading recipe...</p>
+      </main>
+    );
   }
 
   if (isLoadingError) {
-    return <p>Could not load recipe.</p>;
+    return (
+      <main className="page-container">
+        <p role="alert">Could not load recipe.</p>
+      </main>
+    );
   }
 
   if (!recipe) {
-    return <p>Recipe not found.</p>;
+    return (
+      <main className="page-container">
+        <p>Recipe not found.</p>
+      </main>
+    );
   }
 
-  // Count only visible steps for the empty state
   const visibleStepsCount = fields.filter(
     (_, index) => !watchedSteps?.[index]?._destroy,
   ).length;
@@ -171,216 +186,136 @@ export function EditRecipePage() {
         <p>Make your recipe even more delicious.</p>
       </div>
 
-      <form className="recipe-form" onSubmit={handleSubmit(onSubmit)}>
-        {/* Recipe title */}
-        <div className="form-field">
-          <label htmlFor="title">Recipe title *</label>
+      <FormProvider {...methods}>
+        <form className="recipe-form" onSubmit={handleSubmit(onSubmit)}>
+          {/* Shared fields */}
+          <RecipeFields emptyPrepTimeValue={null} />
 
-          <input
-            id="title"
-            type="text"
-            {...register("title", {
-              required: "Title is required",
-              validate: (value) => !!value?.trim() || "Title cannot be blank",
-            })}
-          />
+          {/* Preparation steps */}
+          <section className="recipe-steps-section">
+            <div className="section-heading">
+              <h2>Preparation steps</h2>
+              <p>Write each instruction in the order it should happen.</p>
+            </div>
 
-          {errors.title && (
-            <p className="field-error">{errors.title.message}</p>
-          )}
-        </div>
+            <div className="recipe-steps-list">
+              {visibleStepsCount === 0 && (
+                <p className="empty-steps">
+                  No preparation steps yet. Add your first one!
+                </p>
+              )}
 
-        {/* Description */}
-        <div className="form-field">
-          <label htmlFor="description">Description</label>
+              {fields.map((field, index) => {
+                // Preserve deleted fields in form state.
+                if (watchedSteps?.[index]?._destroy) {
+                  return null;
+                }
 
-          <textarea
-            id="description"
-            rows={3}
-            placeholder="Describe your recipe..."
-            {...register("description")}
-          />
-        </div>
+                // Visual numbering only.
+                const visibleNumber = fields
+                  .slice(0, index + 1)
+                  .filter((_, i) => !watchedSteps?.[i]?._destroy).length;
 
-        {/* Servings and preparation time */}
-        <div className="form-row">
-          <div className="form-field">
-            <label htmlFor="servings">Servings *</label>
+                return (
+                  <div className="recipe-step" key={field.id}>
+                    <div className="form-field">
+                      <label htmlFor={`step-${index}`}>
+                        Instruction {visibleNumber}
+                      </label>
 
-            <input
-              id="servings"
-              type="number"
-              min="1"
-              step="1"
-              {...register("servings", {
-                valueAsNumber: true,
-                min: {
-                  value: 1,
-                  message: "Servings must be at least 1",
-                },
-                validate: (value) => {
-                  if (!Number.isFinite(value)) {
-                    return "Servings is required";
-                  }
+                      <textarea
+                        id={`step-${index}`}
+                        rows={2}
+                        placeholder="e.g. Cook the pasta for 10 minutes"
+                        aria-invalid={Boolean(
+                          errors.recipe_steps_attributes?.[index]?.instruction,
+                        )}
+                        {...register(
+                          `recipe_steps_attributes.${index}.instruction`,
+                          {
+                            required: "Instruction is required",
+                            validate: (value) =>
+                              Boolean(value?.trim()) ||
+                              "Instruction cannot be blank",
+                          },
+                        )}
+                      />
 
-                  if (!Number.isInteger(value)) {
-                    return "Servings must be a whole number";
-                  }
+                      {errors.recipe_steps_attributes?.[index]?.instruction && (
+                        <p className="field-error" role="alert">
+                          {
+                            errors.recipe_steps_attributes[index].instruction
+                              ?.message
+                          }
+                        </p>
+                      )}
+                    </div>
 
-                  return true;
-                },
-              })}
-            />
-
-            {errors.servings && (
-              <p className="field-error">{errors.servings.message}</p>
-            )}
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="prep_time_minutes">Preparation time (min)</label>
-
-            <input
-              id="prep_time_minutes"
-              type="number"
-              min="0"
-              step="1"
-              placeholder="e.g. 20"
-              {...register("prep_time_minutes", {
-                setValueAs: (value) => (value === "" ? null : Number(value)),
-                min: {
-                  value: 0,
-                  message: "Preparation time cannot be negative",
-                },
-                validate: (value) =>
-                  value == null ||
-                  Number.isInteger(value) ||
-                  "Preparation time must be a whole number",
-              })}
-            />
-
-            {errors.prep_time_minutes && (
-              <p className="field-error">{errors.prep_time_minutes.message}</p>
-            )}
-          </div>
-        </div>
-
-        {/* Preparation steps */}
-        <section className="recipe-steps-section">
-          <div className="section-heading">
-            <h2>Preparation steps</h2>
-            <p>Write each instruction in the order it should happen.</p>
-          </div>
-
-          <div className="recipe-steps-list">
-            {visibleStepsCount === 0 && (
-              <p className="empty-steps">
-                No preparation steps yet. Add your first one!
-              </p>
-            )}
-
-            {fields.map((field, index) => {
-              // Keep deleted steps in form state but hide them
-              if (watchedSteps?.[index]?._destroy) {
-                return null;
-              }
-
-              // Visual numbering does not change database positions
-              const visibleNumber = fields
-                .slice(0, index + 1)
-                .filter((_, i) => !watchedSteps?.[i]?._destroy).length;
-
-              return (
-                <div className="recipe-step" key={field.id}>
-                  <label htmlFor={`step-${index}`}>
-                    Instruction {visibleNumber}
-                  </label>
-
-                  <input
-                    id={`step-${index}`}
-                    type="text"
-                    placeholder="e.g. Cook the pasta for 10 minutes"
-                    {...register(
-                      `recipe_steps_attributes.${index}.instruction`,
-                      {
-                        required: "Instruction is required",
-                        validate: (value) =>
-                          (value?.trim().length ?? 0) > 0 ||
-                          "Instruction cannot be blank",
-                      },
-                    )}
-                  />
-
-                  {errors.recipe_steps_attributes?.[index]?.instruction && (
-                    <p className="field-error">
-                      {
-                        errors.recipe_steps_attributes[index].instruction
-                          ?.message
-                      }
-                    </p>
-                  )}
-
-                  <div className="recipe-step-actions">
-                    <button
-                      type="button"
-                      className="button-danger"
-                      onClick={() => removeStep(index)}
-                    >
-                      Remove step
-                    </button>
+                    <div className="recipe-step-actions">
+                      <button
+                        type="button"
+                        className="button-danger"
+                        onClick={() => removeStep(index)}
+                      >
+                        Remove step
+                      </button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
 
-          <button
-            type="button"
-            className="button-secondary add-step-button"
-            onClick={addStep}
-          >
-            + Add step
-          </button>
-        </section>
+            <button
+              type="button"
+              className="button-secondary add-step-button"
+              onClick={addStep}
+            >
+              + Add step
+            </button>
+          </section>
 
-        {/* API errors */}
-        {updateError && !(updateError instanceof ApiValidationError) && (
-          <p className="field-error">
-            Failed to update recipe. Please try again.
-          </p>
-        )}
-
-        {updateError instanceof ApiValidationError &&
-          Object.keys(updateError.errors).some(
-            (field) =>
-              ![
-                "title",
-                "description",
-                "servings",
-                "prep_time_minutes",
-              ].includes(field),
-          ) && (
-            <p className="field-error">
-              Some recipe data could not be saved. Please check the preparation
-              steps.
+          {/* API errors */}
+          {updateError && !(updateError instanceof ApiValidationError) && (
+            <p className="field-error" role="alert">
+              Failed to update recipe. Please try again.
             </p>
           )}
 
-        {/* Submit button */}
-        <div className="form-actions">
-          <Link to={`/recipes/${recipe.id}`} className="button button-outline">
-            Cancel
-          </Link>
+          {updateError instanceof ApiValidationError &&
+            Object.keys(updateError.errors).some(
+              (field) =>
+                ![
+                  "title",
+                  "description",
+                  "servings",
+                  "prep_time_minutes",
+                ].includes(field),
+            ) && (
+              <p className="field-error" role="alert">
+                Some recipe data could not be saved. Please check the
+                preparation steps.
+              </p>
+            )}
 
-          <button
-            type="submit"
-            className="button-primary"
-            disabled={isUpdating}
-          >
-            {isUpdating ? "Saving..." : "Save changes"}
-          </button>
-        </div>
-      </form>
+          {/* Form actions */}
+          <div className="form-actions">
+            <Link
+              to={`/recipes/${recipe.id}`}
+              className="button button-outline"
+            >
+              Cancel
+            </Link>
+
+            <button
+              type="submit"
+              className="button-primary"
+              disabled={isUpdating}
+            >
+              {isUpdating ? "Saving..." : "Save changes"}
+            </button>
+          </div>
+        </form>
+      </FormProvider>
     </main>
   );
 }
