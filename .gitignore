@@ -21,3 +21,6 @@ backend/config/master.key
 # IDE
 .idea/
 .vscode/
+
+#doc
+/docs/

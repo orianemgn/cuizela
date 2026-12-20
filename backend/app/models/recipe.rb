@@ -19,6 +19,12 @@ class Recipe < ApplicationRecord
 
   has_many :recipe_steps, -> { order(:position) }, dependent: :destroy
 
+  has_many :recipe_ingredients,
+           -> { order(:position) },
+           dependent: :destroy
+
+  has_many :ingredients, through: :recipe_ingredients
+
   accepts_nested_attributes_for :recipe_steps, allow_destroy: true
   
   private 

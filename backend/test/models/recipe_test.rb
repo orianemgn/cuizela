@@ -125,6 +125,39 @@ class RecipeTest < ActiveSupport::TestCase
     end
   end
 
+  describe "recipe ingredients" do
+    it "returns ingredients ordered by position" do
+      recipe = Recipe.create!(
+        title: "Pancakes",
+        servings: 2
+      )
+    
+      flour = Ingredient.create!(name: "Flour")
+      milk = Ingredient.create!(name: "Milk")
+    
+      RecipeIngredient.create!(
+        recipe: recipe,
+        ingredient: milk,
+        quantity: 250,
+        unit: "ml",
+        position: 2
+      )
+    
+      RecipeIngredient.create!(
+        recipe: recipe,
+        ingredient: flour,
+        quantity: 200,
+        unit: "g",
+        position: 1
+      )
+    
+      assert_equal(
+        [1, 2],
+        recipe.recipe_ingredients.pluck(:position)
+      )
+    end
+  end
+
   private 
   def create_recipe(title:, servings:, prep_time_minutes: nil)
     Recipe.create!(title:, servings:, prep_time_minutes:)
