@@ -11,9 +11,8 @@ Rails.application.routes.draw do
   #Cuizela JSON API 
   namespace :api do
     namespace :v1 do 
-      resources :recipes, only: [
-        :index, :show, :create, :update, :destroy
-      ]
+      resources :recipes
+      resources :ingredients, only: [:index, :create]
     end 
   end
 end
